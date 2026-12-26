@@ -52,6 +52,8 @@
   #hint, #cap, #tut, #timer, #bossbar, #stagetag, #death { transition: opacity .22s ease-out, display .22s allow-discrete; }
   :is(#hint, #cap, #tut, #timer, #bossbar, #stagetag, #death)[hidden] { opacity: 0; }
   @starting-style { #hint, #cap, #tut, #timer, #bossbar, #stagetag, #death { opacity: 0; } }
+  /* nothing on the page can be selected, copied or dragged: a thumb held on a button must not bring up the phone's text menu */
+  *, *::before, *::after { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; }
   html, body { height: 100%; overscroll-behavior: none; touch-action: none; }   /* no pinch or double-tap zoom of the page: a zoomed game cannot be played or un-zoomed */
   * { -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--ink); color: var(--bone); font-family: var(--f-body); font-size: 15px; line-height: 1.7; overflow: hidden; }
@@ -839,7 +841,7 @@ addEventListener("blur", () => { for (const k of ["left", "right", "up", "jump",
 // ---------- touch: a stick that appears under the left thumb, an arc of buttons under the right ----------
 document.documentElement.classList.toggle("touchy", TOUCH);
 const buzz = (ms) => { if (SETTINGS.buzz && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
-const PAD = { id: null, ox: 0, oy: 0 };
+const PAD = { id: null, ox: 0, oy: 0 }, LIFT = [];      // LIFT: what each control does to let go of every finger but one
 function padSet(dx, dy) {
   const st = $("stick"), r = st.offsetWidth * .34 || 40, d = Math.hypot(dx, dy), k = d > r ? r / d : 1, x = dx * k, y = dy * k, dz = r * .26;
   st.style.setProperty("--kx", x.toFixed(1) + "px"); st.style.setProperty("--ky", y.toFixed(1) + "px");
@@ -851,7 +853,7 @@ function padEnd() { const st = $("stick"); if (PAD.id !== null) PAD.last = { id:
 {
   const tz = $("tz"), st = $("stick");
   tz.addEventListener("pointerdown", (ev) => {
-    if (PAD.id !== null) { tapNext(); return; } ev.preventDefault(); tapNext(); PAD.id = ev.pointerId;   // the thumb that passes a story line is already on the stick when control returns
+    ev.preventDefault(); tapNext(); if (PAD.id !== null) padEnd(); PAD.last = null; PAD.id = ev.pointerId;      /* the newest thumb has the stick: one whose lifting was never reported cannot keep it */   // the thumb that passes a story line is already on the stick when control returns
     try { tz.setPointerCapture(ev.pointerId); } catch (e) {}
     PAD.ox = ev.clientX; PAD.oy = ev.clientY; place(); st.style.bottom = "auto"; st.classList.add("on"); padSet(0, 0);   // neutral where the thumb lands, wherever that is: only a drag moves the character
   });
@@ -876,12 +878,26 @@ function padEnd() { const st = $("stick"); if (PAD.id !== null) PAD.last = { id:
   for (const b of document.querySelectorAll("#acts button")) {
     const k = b.dataset.k; let id = null;
     const off = (ev) => { if (ev.pointerId !== id) return; id = null; if (k in IN) IN[k] = false; if (k === "up") PAD.btnUp = false; b.classList.remove("on"); };
-    b.addEventListener("pointerdown", (ev) => { ev.preventDefault(); if (tapNext()) return; id = ev.pointerId; try { b.setPointerCapture(id); } catch (e) {} if (k === "up") PAD.btnUp = true; press(k, true); b.classList.add("on"); buzz(k === "jump" ? 6 : 10); });
+    LIFT.push((keep) => { if (id !== null && id !== keep) off({ pointerId: id }); });
+    b.addEventListener("pointerdown", (ev) => { ev.preventDefault(); if (id !== null) off({ pointerId: id }); if (tapNext()) return; id = ev.pointerId; try { b.setPointerCapture(id); } catch (e) {} if (k === "up") PAD.btnUp = true; press(k, true); b.classList.add("on"); buzz(k === "jump" ? 6 : 10); });
     for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(t, off);
     b.addEventListener("contextmenu", (ev) => ev.preventDefault());
   }
   addEventListener("blur", padEnd); document.addEventListener("visibilitychange", () => { if (document.hidden) padEnd(); });
+  // The phone can take a finger away (its text menu, a system gesture, a call) without ever reporting that it was lifted. Every touch
+  // event says how many fingers are really on the glass: with none, all is let go; with one that has just landed, all older ones are.
+  LIFT.push((keep) => { if (PAD.id !== null && PAD.id !== keep) padEnd(); if (PAD.last && PAD.last.id !== keep) PAD.last = null; });
+  let newest = null; addEventListener("pointerdown", (ev) => { if (ev.pointerType !== "mouse") newest = ev.pointerId; }, true);
+  const letGo = (keep) => { for (const f of LIFT) f(keep); };
+  for (const t of ["touchend", "touchcancel"]) addEventListener(t, (ev) => { if (!ev.touches.length) letGo(null); }, { passive: true });
+  addEventListener("touchstart", (ev) => { if (ev.touches.length === 1) letGo(newest); }, { capture: true, passive: true });
+  for (const t of ["blur", "pagehide"]) addEventListener(t, () => letGo(null)); document.addEventListener("visibilitychange", () => { if (document.hidden) letGo(null); });
+  // no text menu, no magnifier, no blue selection: the game keeps every press that is not on a menu
+  addEventListener("touchstart", (ev) => { const el = ev.target.closest ? ev.target : null; if (ev.cancelable && el && (el.closest("#touch") || !el.closest("button, .panel, a"))) ev.preventDefault(); }, { passive: false });
 }
+for (const t of ["selectstart", "dragstart", "copy", "cut"]) document.addEventListener(t, (ev) => ev.preventDefault());
+document.addEventListener("selectionchange", () => { const s = getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); });
+if (TOUCH) addEventListener("contextmenu", (ev) => ev.preventDefault());
 // what the buttons show: only the skills this level has, how full each one's resource is, and the bite button when there is something to bite
 const SKB = TOUCH ? [...document.querySelectorAll("#acts .sk")] : [], CTXB = document.querySelector("#acts .ctx");
 function touchDodge(px, py) {
@@ -1084,7 +1100,7 @@ function skipCaption() { if (CAP.cur) nextCaption(); }
 // A browser makes a click only out of a one-finger tap. With a thumb resting on the stick, a second finger on pause, skip or a menu
 // button would do nothing — so a touch that goes down and comes up on one button while another finger is on the glass is clicked by hand.
 {
-  const live = new Set(), on = new Map();
+  const live = new Set(), on = new Map(); LIFT.push((keep) => { for (const i of [...live]) if (i !== keep) { live.delete(i); on.delete(i); } });
   addEventListener("pointerdown", (ev) => { if (ev.pointerType !== "touch") return; live.add(ev.pointerId); if (live.size > 1) for (const d of on.values()) d.multi = true;
     const b = ev.target.closest && ev.target.closest("button"); if (b && !b.closest("#acts")) on.set(ev.pointerId, { b, multi: live.size > 1 }); }, true);
   const up = (ev, ok) => { if (ev.pointerType !== "touch") return; live.delete(ev.pointerId); const d = on.get(ev.pointerId); on.delete(ev.pointerId); if (!d || !ok || !d.multi || d.b.disabled || !d.b.isConnected) return;
@@ -1593,7 +1609,8 @@ function sheetCam(x, y) { SHEETS.at = [x, y]; for (const n of SHEETS.world) shee
   const t = `translate3d(${sheetPx(SHEETS.ox + x * SHEETS.k)}px,${sheetPx(SHEETS.oy + y * SHEETS.k)}px,0)`; if (SHEETS.camT !== t) { SHEETS.camT = t; SHEETS.mid.style.transform = SHEETS.fore.style.transform = t; }
   if (Math.abs(x - (SHEETS.cullX ?? 1e9)) > 60) { SHEETS.cullX = x; for (const n of SHEETS.decals) decalSee(n); } }
 function sheetPan(cx) { SHEETS.cx = cx; for (const n of SHEETS.back) if (!n._fixed) sheetAt(n, n._f ? -cx * n._f + wideOff(n._f) : 0, 0); }
-function sheetClear() { for (const n of SHEETS.decals) n.remove(); SHEETS.decals = []; SHEETS.cullX = null; for (const n of SHEETS.back) n.remove(); SHEETS.back = []; LAY.shd.innerHTML = ""; $("haze").setAttribute("opacity", 0); }
+function sheetClear() { for (const n of SHEETS.decals) { n.remove(); if (n.tagName === "CANVAS") n.width = n.height = 0; }      /* a phone keeps a canvas's memory long after it is gone, unless it is emptied */
+  SHEETS.decals = []; SHEETS.cullX = null; for (const n of SHEETS.back) n.remove(); SHEETS.back = []; LAY.shd.innerHTML = ""; $("haze").setAttribute("opacity", 0); }
 // the layers of a backdrop move from the picture into sheets, in the order they were painted; what does not move shares one
 function sheetBack(layers) {
   const f = new Map(layers), kids = [...$("bg").children]; let still = null;
@@ -1737,7 +1754,7 @@ async function bakeGround() {
     try {
       const out = [], art = g.innerHTML; for (let a = 0; a < w; a += STEP) { const b = Math.min(STEP, w - a), c = document.createElement("canvas"), im = new Image(); c.width = Math.ceil(b * Z); c.height = Math.ceil(h * Z);
         im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="${x + a} ${y} ${c.width / Z} ${c.height / Z}">${defs}${art}</svg>`); await im.decode(); c.getContext("2d").drawImage(im, 0, 0);
-        const blob = await new Promise((r) => c.toBlob(r, "image/png")); if (!blob) throw 0; const u = URL.createObjectURL(blob), t = new Image(); BAKED.push(u); t.src = u; await t.decode(); out.push([u, x + a, y, c.width / Z, c.height / Z]); }
+        const blob = await new Promise((r) => c.toBlob(r, "image/png")); c.width = c.height = 0; if (!blob) throw 0; const u = URL.createObjectURL(blob), t = new Image(); BAKED.push(u); t.src = u; await t.decode(); out.push([u, x + a, y, c.width / Z, c.height / Z]); }
       if (W.gen !== gen) return; if (!g.isConnected) continue;
       const box = svg("g", {}); for (const [href, ax, ay, aw, ah] of out) svg("image", { href, x: ax, y: ay, width: aw, height: ah }, box); g.replaceChildren(...box.childNodes);
     } catch (e) { if (W.gen !== gen) return; }
@@ -4840,7 +4857,8 @@ refreshKeyLabels();
 
 let last = performance.now();
 function frame(now) {
-  if (TURN.on) { last = now; IN.hit.clear(); requestAnimationFrame(frame); return; }      /* a phone held upright: everything waits for it to be turned */
+  requestAnimationFrame(frame);      /* asked for first: an error in one frame does not stop the game */
+  if (TURN.on) { last = now; IN.hit.clear(); return; }      /* a phone held upright: everything waits for it to be turned */
   if (SHEETS.on && SHEETS.still !== GAME.paused) { SHEETS.still = GAME.paused; $("screen").classList.toggle("still", GAME.paused); }      /* gas and acid stand still too */
   if (!GAME.paused && !CUT.on) measure();
   const dt = Math.min(CUT.on ? .25 : .05, (now - last) / 1000); last = now;   // a film keeps to the clock, and its score, when frames are slow; play slows down instead
@@ -4855,7 +4873,6 @@ function frame(now) {
   }
   tickChars(dt);
   IN.hit.clear();
-  requestAnimationFrame(frame);
 }
 buildModelDefs(); $("rail-lg").innerHTML = logoSq(0, 0, 82, C.bone, C.ink);
 if (location.hash === "#debug") window.CYAN = { caption, clearCaptions,  GAME, W, P, run, film, AU, auGraph, auDecode, scoreShot, snow, bgmPlay, CUT_SND, LEVELS, CUTS, CUT, IN, SETTINGS, SAVE, TUT, die, musStep, MOODS, AMB, sfx, auGameBuses, MUS, AMBS, gs, PERF, CAP, CH, SHOW, ROSTER, characters, rigs: { makeRig, portraitOf, RIGS } };
