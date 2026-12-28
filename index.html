@@ -64,7 +64,7 @@
   .stage { position: fixed; inset: 0; display: grid; place-items: center; }
   .screen { position: relative; width: min(100vw, calc(100dvh * 1720 / 540)); max-width: 100%; height: var(--ph);   /* 16:9 at least; a wider screen is filled, up to 3.2:1 */
     background: var(--ink); overflow: hidden; container-type: inline-size; user-select: none; -webkit-user-select: none; touch-action: none; }
-  .screen > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .screen > svg, #film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } #film[hidden] { display: none; }
   #sheets { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .sheet { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; will-change: transform; }
   .cam { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } .decal { position: absolute; display: block; will-change: transform, opacity; } .decal.clip { overflow: hidden; }
   .fogA, .fogB { transform-origin: 50% 100%; animation: fog-a 2.6s ease-in-out infinite alternate; } .fogB { animation: fog-b 2.1s ease-in-out infinite alternate; }
@@ -87,10 +87,10 @@
   .crt i { position: absolute; inset: 0; display: block; z-index: 50; pointer-events: none; }
   .screen.tube { border-radius: calc(2.6 * var(--cw)) / calc(3.4 * var(--cw)); }
   html.touchy .screen.tube { border-radius: 0; }   /* a phone's own glass is the tube: the picture runs to its edges, with no dark rim that would read as a margin */
-  .screen.tube > svg { filter: url(#crt-glow); } .screen.tube > .ov { filter: url(#crt-glow-ov); }   /* phosphor glow (#crt-glow): the bright parts, blurred twice and screened over the picture — but only where the surroundings are dark ("keep"): light spills off a bright plate onto the page around it, not into the dark lettering on it */
-  .screen.tube.lite > svg, .screen.tube.lite > .ov { filter: none; } .screen.lite .crt .grain, .screen.lite .crt .dust, .screen.lite .crt .mask, .screen.lite .crt .flick, .screen.lite .crt .roll { display: none; }
+  .screen.tube > svg, .screen.tube > #film { filter: url(#crt-glow); } .screen.tube > .ov { filter: url(#crt-glow-ov); }   /* phosphor glow (#crt-glow): the bright parts, blurred twice and screened over the picture — but only where the surroundings are dark ("keep"): light spills off a bright plate onto the page around it, not into the dark lettering on it */
+  .screen.tube.lite > svg, .screen.tube.lite > #film, .screen.tube.lite > .ov { filter: none; } .screen.lite .crt .grain, .screen.lite .crt .dust, .screen.lite .crt .mask, .screen.lite .crt .flick, .screen.lite .crt .roll { display: none; }
   html.touchy .screen.lite .crt .grain { display: block; mix-blend-mode: normal; opacity: .03; animation: none; }      /* on a phone the grain lies still and is not blended: a texture, not a cost */
-  .screen.pon > svg, .screen.pon > #sheets { animation: crt-on .62s steps(3, end) 1; }
+  .screen.pon > svg, .screen.pon > #film, .screen.pon > #sheets { animation: crt-on .62s steps(3, end) 1; }
   @keyframes crt-on { 0% { transform: scale(1, .004); opacity: 0; } 12% { transform: scale(1, .004); opacity: 1; } 55% { transform: scale(1, 1.02); } 100% { transform: none; } }
   .crt .lines { background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .3) 0, rgba(0, 0, 0, .3) 1px, transparent 1px, transparent 3px); }   /* whole pixels: a fractional period beats against the pixel grid and shows as wide bands */
   .crt .mask { background: repeating-linear-gradient(to right, rgba(223, 90, 31, .035) 0, rgba(223, 90, 31, .035) 1px, rgba(46, 148, 160, .035) 1px, rgba(46, 148, 160, .035) 2px, transparent 2px, transparent 3px); mix-blend-mode: screen; }
@@ -104,13 +104,13 @@
   .crt .snow { inset: 0; background-size: calc(22 * var(--cw)) calc(22 * var(--cw)); opacity: 0; mix-blend-mode: screen; display: none; }      /* gone, not just clear: a layer that blends makes the phone put the whole picture together twice in every frame, even when nothing of it shows */
   .crt.tune .snow { display: block; } html.touchy .crt .snow { mix-blend-mode: normal; }
   .crt.tune .snow { animation: crt-grain .1s steps(1) infinite, crt-tune .26s linear 1; }
-  .screen.tube.tune > svg, .screen.tube.tune > #sheets, .screen.tube.tune .bubsvg { animation: crt-jump .26s steps(1) 1; }
+  .screen.tube.tune > svg, .screen.tube.tune > #film, .screen.tube.tune > #sheets, .screen.tube.tune .bubsvg { animation: crt-jump .26s steps(1) 1; }
   @keyframes crt-grain { 0% { background-position: 0 0; } 12.5% { background-position: calc(-5 * var(--cw)) calc(3 * var(--cw)); } 25% { background-position: calc(4 * var(--cw)) calc(-6 * var(--cw)); } 37.5% { background-position: calc(-8 * var(--cw)) calc(-2 * var(--cw)); } 50% { background-position: calc(6 * var(--cw)) calc(7 * var(--cw)); } 62.5% { background-position: calc(-3 * var(--cw)) calc(-8 * var(--cw)); } 75% { background-position: calc(8 * var(--cw)) calc(2 * var(--cw)); } 87.5% { background-position: calc(-6 * var(--cw)) calc(6 * var(--cw)); } }
   @keyframes crt-roll { 0% { transform: translateY(0); } 100% { transform: translateY(820%); } }
   @keyframes crt-flick { 0% { opacity: 1; } 50% { opacity: .2; } }
   @keyframes crt-tune { 0% { opacity: .75; } 55% { opacity: .4; } 100% { opacity: 0; } }
   @keyframes crt-jump { 0% { transform: translate(calc(1.1 * var(--cw)), calc(-3 * var(--cw))) skewX(-2deg); } 22% { transform: translate(calc(-.7 * var(--cw)), calc(1.6 * var(--cw))) skewX(1.2deg); } 44% { transform: translate(calc(.4 * var(--cw)), calc(-.6 * var(--cw))); } 66% { transform: translate(calc(-.15 * var(--cw)), calc(.2 * var(--cw))); } 88%, 100% { transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .crt .grain, .crt .dust, .crt .roll, .crt .flick { animation: none; } .screen.tube.tune > svg { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .crt .grain, .crt .dust, .crt .roll, .crt .flick { animation: none; } .screen.tube.tune > svg, .screen.tube.tune > #film { animation: none; } }
 
   /* HUD */
   /* the rail across the top is the film's: plate, where you are, how far along, the place's name; the status card hangs under it */
@@ -414,6 +414,7 @@
       <g id="screenfx"></g>
       <g id="cut"></g>
     </svg>
+    <canvas id="film" hidden aria-hidden="true"></canvas>
     <div class="ov" id="ov">
       <div class="hud" id="hud" hidden>
         <div class="port" id="port"><svg id="psvg" viewBox="-70 -70 140 140" aria-hidden="true"></svg></div>
@@ -3389,10 +3390,15 @@ const CUTS = {};   // the films themselves are in lore.js
 
 const CUT = { on: false, skipped: false, shot: null, t: 0, upd: null };
 async function playCut(id) {
-  const shots = CUTS[id], layer = $("cut"), snd = CUT_SND[id] || []; CUT.on = true; CUT.skipped = false; CUT.born = performance.now();
+  const shots = CUTS[id], home = $("cut"), snd = CUT_SND[id] || []; CUT.on = true; CUT.skipped = false; CUT.born = performance.now();
   $("skip").hidden = false; $("hud").hidden = true; $("skills").hidden = true; $("stagetag").hidden = true; $("timer").hidden = true; $("pausebtn").hidden = true;
   if (AU.ready && !AU.buf) await Promise.race([AU.ready, new Promise((r) => setTimeout(r, 1500))]);   // the sounds are still being unpacked
   const scored = id === "world"; if (scored && AU.scoreReady && !AU.bgm) await Promise.race([AU.scoreReady, new Promise((r) => setTimeout(r, 2500))]);
+  // the shots are drawn as cels (cel.js), each prepared while the one before it plays; if that ever fails the film goes on as plain SVG
+  let cel = null, next = null; const sided = (s) => (root) => { CUT.page = C.ink; CUT.sided = false; const g = svg("g", {}, root), u = s.build(g); if (!CUT.sided) sideFill(root, null, s.side); return u; };
+  const get = (i) => { if (!CEL.ok || !shots[i]) return null; try { return CEL.begin(shots[i].dur, sided(shots[i])); } catch (e) { CEL.ok = false; return null; } };
+  if (CEL.ok) { try { await CEL.open(); next = get(0); if (next) CEL.finish(next); } catch (e) { console.warn("cel", e); CEL.ok = false; next = null; } if (!CEL.ok) CEL.close(); }
+  if (!CUT.on) { CEL.close(); return; }      /* left while it was getting ready */
   levelSoundStop(.2); auCutBus(); crtPowerOn(); let at = 0; if (scored) bgmPlay(AU, 0);
   const live = MOODS[id] ? id : null; if (live && AU.ctx) { mus(live, .3); if (AU.mbus && SETTINGS.music !== false) AU.mbus.gain.value = MUS_FILM; }          // a film without a recorded score gets the sequencer's
   // Shots are cut to a clock, not to a count of frames: a shot that began a frame late is that much shorter, so picture and score stay together.
@@ -3402,15 +3408,13 @@ async function playCut(id) {
   CUT.hold = null; CUT.freeze = () => { if (CUT.hold == null) CUT.hold = clock(); }; CUT.thaw = () => { if (CUT.hold == null) return; const h = CUT.hold; CUT.hold = null; csrc = AU.ctx && AU.ctx.state === "running" ? 1 : 0; coff = h - craw(); };   /* the film stands still while a phone is held upright */
   for (let i = 0; i < shots.length; i++) {
     const s = shots[i]; if (CUT.skipped) break;
-    layer.innerHTML = ""; CUT.page = C.ink; CUT.sided = false; const g = svg("g", {}, layer); let late = clock() - t0 - at; if (!(late > 0)) late = 0; else if (late >= .12) { t0 += late; late = 0; }     // a long stall (a hidden tab) is not caught up: the film carries on from here
-    CUT.upd = s.build(g); CUT.t = late; CUT.dur = s.dur; CUT.clock = clock; CUT.c0 = t0 + at; try { CUT.upd(late / s.dur, late); } catch (e) {}   // so the first frame painted is the shot at its start, not everything it was built with
+    home.innerHTML = ""; let layer = home; let late = clock() - t0 - at; if (!(late > 0)) late = 0; else if (late >= .12) { t0 += late; late = 0; }     // a long stall (a hidden tab) is not caught up: the film carries on from here
+    CEL.drop(cel); cel = next; next = null; if (cel) { try { CEL.finish(cel); layer = cel.root; CUT.upd = cel.upd; } catch (e) { console.warn("cel", e); CEL.ok = false; CEL.close(); cel = null; } }
+    if (!cel) CUT.upd = sided(s)(layer); CUT.cel = cel; CUT.next = null;
+    CUT.t = late; CUT.dur = s.dur; CUT.clock = clock; CUT.c0 = t0 + at; try { CUT.upd(late / s.dur, late); } catch (e) {}   // so the first frame painted is the shot at its start, not everything it was built with
     // a shot fades from and to ink unless it says otherwise (fin / fout in seconds; 0 = a hard cut)
     CUT.fin = s.fin == null ? .35 : s.fin; CUT.fout = s.fout == null ? .3 : s.fout;
-    // on a screen wider than the film, the page's own colour runs on to the edges and the picture's sides melt into it
-    if (!CUT.sided) sideFill(layer, null, s.side);
-    if (0) { const c = s.side || CUT.page; mk(layer, `<defs><linearGradient id="fs-l" x1="0" x2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><linearGradient id="fs-r" x1="1" x2="0"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>` +
-      `<rect x="${-MX}" width="${MX + 1}" height="${VH}" fill="${c}"/><rect width="40" height="${VH}" fill="url(#fs-l)"/><rect x="${VW - 1}" width="${MX + 1}" height="${VH}" fill="${c}"/><rect x="${VW - 40}" width="40" height="${VH}" fill="url(#fs-r)"/>`); }
-    CUT.fade = svg("rect", { x: -MX, y: 0, width: FW, height: VH, fill: C.ink, opacity: CUT.fin ? 1 : 0 }, layer);
+    CUT.fade = svg("rect", { x: -MX, y: 0, width: FW, height: VH, fill: C.ink, opacity: CUT.fin ? 1 : 0 }, layer); if (cel) { cel.fresh = true; try { CEL.draw(cel); } catch (e) { celFail(e); } next = get(i + 1); CUT.next = next; }
     if (s.cap) { clearCaptions(); caption(s.cap2 ? [{ kind: "cut", text: s.cap, dur: s.cap2[0] }, { kind: "cut", text: s.cap2[1], dur: s.dur - .1 - s.cap2[0] }] : [{ kind: "cut", text: s.cap, dur: s.dur - .1 }]); } else clearCaptions();
     if (scored && i) bgmSync(AU, at + late); if (live) MUS.level = .3 + .7 * i / (shots.length - 1);
     if (AU.ctx) scoreShot(AU, snd[i] ? Object.assign({ dur: s.dur }, snd[i]) : s, AU.ctx.currentTime + .03 - late);
@@ -3419,15 +3423,172 @@ async function playCut(id) {
     at += s.dur;
   }
   bgmStop(AU, CUT.skipped ? .12 : .3); auCutEnd(AU, CUT.skipped ? .12 : .5); if (live) { musStop(CUT.skipped ? .12 : .4); setTimeout(auVolume, 450); }
-  layer.innerHTML = ""; clearCaptions(); CUT.on = false; CUT.upd = null; CUT.clock = null; CUT.freeze = CUT.thaw = null; CUT.hold = null; $("skip").hidden = true;
+  home.innerHTML = ""; CUT.cel = CUT.next = null; CEL.drop(cel); CEL.drop(next); CEL.close(); clearCaptions(); CUT.on = false; CUT.upd = null; CUT.clock = null; CUT.freeze = CUT.thaw = null; CUT.hold = null; $("skip").hidden = true;
 }
+// a shot that cannot be drawn as cels is put into the page as it is
+function celFail(e) { console.warn("cel", e); CEL.ok = false; const S = CUT.cel; CUT.cel = CUT.next = null; if (S) $("cut").appendChild(S.root); CEL.close(); }
 function updateCut(dt) {
   if (!CUT.upd) return; CUT.t = CUT.clock ? Math.max(0, CUT.clock() - CUT.c0) : CUT.t + dt; const u = clamp(CUT.t / CUT.dur, 0, 1);
   try { CUT.upd(u, CUT.t); } catch (e) { /* a scene glitch never blocks the story */ }
   if (CUT.fade) CUT.fade.setAttribute("opacity", Math.max(0, CUT.fin ? 1 - CUT.t / CUT.fin : 0, CUT.fout ? (CUT.t - CUT.dur + CUT.fout) / CUT.fout : 0));
+  if (!CUT.cel) return; try { CEL.draw(CUT.cel); CEL.pace(dt * 1000); } catch (e) { celFail(e); return; }
+  if (CUT.next && CUT.t > .5) { try { CEL.step(CUT.next, 4); } catch (e) { console.warn("cel", e); CUT.next.bad = true; } }      /* the shot after this one, a few thousandths of a second at a time */
 }
 function skipCut() { const now = performance.now(); if (!CUT.on || CUT.skipped || now - (CUT.born || 0) < (now - (CUT.skipAt || -1e9) < 2600 ? 1300 : 350)) return;      /* a film that has just come up is not skipped by the press that skipped the one before it */
   CUT.skipAt = now; CUT.skipped = true; for (const tm of TIMERS) tm.t = 0; }
+
+"use strict";
+// ======================================================================
+// Cels: how a film gets onto the screen. A shot is still written as an SVG tree and a function of time, but the tree is never put in the page:
+// a phone's browser would paint its thousand ink outlines again for every frame. Instead whatever holds still is painted once onto a sheet (a cel),
+// and a frame is those cels laid down in their places on one canvas, with only the few lines that really change drawn anew.
+// What moves is not declared: the shot is run through once beforehand and watched. The next shot is prepared, a little at a time, while one plays.
+// It reads exactly the SVG the films use (g, path, rect, circle, ellipse, line, text, image, use, clip, mask, gradients in a shape's own box). If anything here fails, the shot is shown as plain SVG.
+// ======================================================================
+const CEL = (() => {
+  const PAGE = 2048, PAD = 2, me = { ok: true, slow: 0, cut: 1 }, IMG = new Map();
+  let cv = null, X = null, W = 0, H = 0, Z = 1, M0 = 0, pages = [], layers = [], stale = true, late = 0;
+  const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+  // ---------- reading the tree ----------
+  const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]], ONE = [1, 0, 0, 1, 0, 0];
+  function matrix(s) { let m = ONE; const re = /(\w+)\s*\(([^)]*)\)/g; let q; while ((q = re.exec(s))) { const a = q[2].trim().split(/[\s,]+/).map(Number), n = q[1];
+      if (n === "translate") m = mul(m, [1, 0, 0, 1, a[0], a[1] || 0]); else if (n === "scale") m = mul(m, [a[0], 0, 0, a[1] == null ? a[0] : a[1], 0, 0]);
+      else if (n === "rotate") { const r = a[0] * Math.PI / 180, c = Math.cos(r), k = Math.sin(r); if (a.length > 2) m = mul(m, [1, 0, 0, 1, a[1], a[2]]); m = mul(m, [c, k, -k, c, 0, 0]); if (a.length > 2) m = mul(m, [1, 0, 0, 1, -a[1], -a[2]]); }
+      else if (n === "matrix") m = mul(m, a); else throw new Error("cel: " + n); } return m; }
+  const size = (m) => Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1], m[2] * m[2] + m[3] * m[3]));
+  const R = (el) => el._cel || (el._cel = {});
+  const tf = (el) => { const r = R(el), s = el.getAttribute("transform"); if (r.ts !== s) { r.ts = s; r.m = s ? matrix(s) : null; } return r.m; };
+  const num = (el, k, d = 0) => { const v = el.getAttribute(k); return v == null ? d : +v; };
+  const SKIP = { defs: 1, clipPath: 1, mask: 1, linearGradient: 1, radialGradient: 1, title: 1 };
+  const byId = (root, url) => { const id = url.replace(/^url\(["']?#|^#|["']?\)$/g, ""), r = R(root), c = r.ids || (r.ids = new Map()); if (!c.has(id)) c.set(id, root.querySelector(`[id="${id}"]`) || document.getElementById(id)); return c.get(id); };
+  // what an element hands down: colours, line, and the two classes of the characters' models that switch parts off (see .kid and .silh in shell.html)
+  const TOP = { fill: "#000", stroke: "none", sw: 1, cap: "butt", join: "miter", vis: true, kid: null, sil: false };
+  function style(el, st) {
+    const c = el.getAttribute("class") || "", a = (k) => el.getAttribute(k); let o = st; const set = (k, v) => { if (o === st) o = { ...st }; o[k] = v; };
+    if (c && /\brig\b/.test(c)) set("kid", /\bkid\b/.test(c)); else if (st.kid != null) { if (st.kid ? a("data-from") === "1" || /\bmod\b/.test(c) : a("data-kid") === "1" || /\bkid\b/.test(c)) return null; }
+    if (a("display") === "none") return null; const f = a("fill"), s = a("stroke"), w = a("stroke-width");
+    if (st.sil) { if (f === "none") set("fill", "none"); } else { if (f != null) set("fill", f); if (s != null) set("stroke", s); }
+    if (w != null && !(st.sil && f === "none")) set("sw", +w); if (a("stroke-linecap")) set("cap", a("stroke-linecap")); if (a("stroke-linejoin")) set("join", a("stroke-linejoin"));
+    if (/\bsilh\b/.test(c)) set("sil", true); const v = a("visibility"); if (v != null && v !== "inherit") set("vis", v !== "hidden"); return o;
+  }
+  const fade = (el, st) => { if (st.sil) return 1; const s = el.getAttribute("style"), q = s && /opacity:\s*([\d.]+)/.exec(s), o = q ? q[1] : el.getAttribute("opacity"); return o == null ? 1 : Math.max(0, Math.min(1, +o)); };
+
+  // ---------- shapes ----------
+  function round(p, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); if (!(r > 0)) { p.rect(x, y, w, h); return; } p.moveTo(x + r, y); p.lineTo(x + w - r, y); p.arcTo(x + w, y, x + w, y + r, r); p.lineTo(x + w, y + h - r); p.arcTo(x + w, y + h, x + w - r, y + h, r); p.lineTo(x + r, y + h); p.arcTo(x, y + h, x, y + h - r, r); p.lineTo(x, y + r); p.arcTo(x, y, x + r, y, r); p.closePath(); }
+  function shape(el) { const r = R(el); if (r.g) return r.g; const t = el.localName; let p, b;
+    if (t === "path") { const d = el.getAttribute("d") || ""; p = new Path2D(d); r.g = { p, d }; return r.g; }
+    p = new Path2D(); if (t === "rect") { const x = num(el, "x"), y = num(el, "y"), w = Math.max(0, num(el, "width")), h = Math.max(0, num(el, "height")); if (w && h) round(p, x, y, w, h, num(el, "rx", num(el, "ry"))); b = [x, y, x + w, y + h]; }
+    else if (t === "circle" || t === "ellipse") { const x = num(el, "cx"), y = num(el, "cy"), a = num(el, "r", num(el, "rx")), q = num(el, "r", num(el, "ry")); if (a > 0 && q > 0) p.ellipse(x, y, a, q, 0, 0, Math.PI * 2); b = [x - a, y - q, x + a, y + q]; }
+    else if (t === "line") { const x = num(el, "x1"), y = num(el, "y1"), u = num(el, "x2"), v = num(el, "y2"); p.moveTo(x, y); p.lineTo(u, v); b = [Math.min(x, u), Math.min(y, v), Math.max(x, u), Math.max(y, v)]; }
+    else throw new Error("cel: <" + t + ">"); return (r.g = { p, b }); }
+  function boxOf(g) { if (!g.b) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const q of inkWalk(g.d) || []) { if (q[0] < a) a = q[0]; if (q[1] < b) b = q[1]; if (q[0] > c) c = q[0]; if (q[1] > d) d = q[1]; } g.b = [a, b, c, d]; } return g.b; }
+  function tint(c, root, v, g) {      /* a gradient is laid out in the shape's own box: the pen is stretched to it and the shape shrunk by as much */
+    const n = byId(root, v), b = boxOf(g), w = b[2] - b[0], h = b[3] - b[1]; if (!n || !(w > 0) || !(h > 0)) return null; const pc = (k, d) => { const q = n.getAttribute(k); return q == null ? d : /%$/.test(q) ? parseFloat(q) / 100 : +q; };
+    const f = n.localName === "linearGradient" ? c.createLinearGradient(pc("x1", 0), pc("y1", 0), pc("x2", 1), pc("y2", 0)) : c.createRadialGradient(pc("cx", .5), pc("cy", .5), 0, pc("cx", .5), pc("cy", .5), pc("r", .5));
+    for (const s of n.children) { const o = s.getAttribute("stop-opacity"), q = /^#(\w)(\w)(\w)$/.exec(s.getAttribute("stop-color") || "#000"), hex = q ? q.slice(1).map((e) => e + e).join("") : (s.getAttribute("stop-color") || "#000000").slice(1); f.addColorStop(Math.min(1, Math.max(0, parseFloat(s.getAttribute("offset")) / (/%/.test(s.getAttribute("offset")) ? 100 : 1))), `rgba(${parseInt(hex.slice(0, 2), 16)},${parseInt(hex.slice(2, 4), 16)},${parseInt(hex.slice(4, 6), 16)},${o == null ? 1 : o})`); }
+    if (!g.unit) { g.unit = new Path2D(); g.unit.addPath(g.p, new DOMMatrix([1 / w, 0, 0, 1 / h, -b[0] / w, -b[1] / h])); } return { f, m: [w, 0, 0, h, b[0], b[1]] }; }
+  function line(c, el, st, k) { c.lineWidth = st.sw; c.lineCap = st.cap; c.lineJoin = st.join; c.miterLimit = 4; const d = el.getAttribute("stroke-dasharray"); c.setLineDash(d && d !== "none" ? d.trim().split(/[\s,]+/).map(Number) : []); c.lineDashOffset = d ? num(el, "stroke-dashoffset") : 0; c.globalAlpha = k * (st.sil ? 1 : num(el, "stroke-opacity", 1)); c.strokeStyle = st.stroke; }
+  function words(el) { const r = R(el), a = (k) => el.getAttribute(k), s = el.textContent, key = s + a("font-size") + a("letter-spacing"); if (r.w && r.w.key === key) return r.w; const px = num(el, "font-size", 16), ls = num(el, "letter-spacing"), font = `${a("font-weight") || 400} ${px}px ${a("font-family") || "sans-serif"}`, c = ruler; c.font = font;
+    const ch = [...s], at = []; let run = ""; ch.forEach((q, i) => { at.push(c.measureText(run).width + i * ls); run += q; }); const w = c.measureText(run).width + ch.length * ls, an = a("text-anchor"); return (r.w = { key, font, px, ch, at, w, off: an === "middle" ? -w / 2 : an === "end" ? -w : 0 }); }
+  const ruler = canvas(1, 1).getContext("2d");
+  const pic = (el) => { const h = el.getAttribute("href"); let im = IMG.get(h); if (!im) { im = new Image(); im.onload = () => { late++; }; im.src = h; IMG.set(h, im); } return im; };      /* one that comes in late has its cels painted again */
+  function clipOf(root, el, c) { const v = el.getAttribute("clip-path"); if (!v) return; const n = byId(root, v); if (!n) return; const p = new Path2D(); for (const q of n.children) { const m = tf(q); if (m) p.addPath(shape(q).p, new DOMMatrix(m)); else p.addPath(shape(q).p); } c.clip(p); }
+  // one element in ink, with everything in it. bare: without its own place, strength and visibility (those are put on when its cel is laid down)
+  function ink1(c, root, el, st0, k, bare) {
+    if (SKIP[el.localName]) return; let st = style(el, st0); if (!st) return; if (bare && !st.vis) st = { ...st, vis: true };
+    const o = bare ? 1 : fade(el, st), t = el.localName; if (o <= 0) return; const m = bare ? null : tf(el); c.save(); if (m) c.transform(...m); clipOf(root, el, c);
+    if (t === "g" || t === "use" || t === "svg") { const mask = el.getAttribute("mask"), kids = t === "use" ? [byId(root, el.getAttribute("href"))] : el.children; if (kids[0] && kids[0].localName === "image" && t === "use") { ink1(c, root, kids[0], st, k * o); }
+      else if (mask || (o < 1 && el.childElementCount > 1)) onLayer(c, (q) => { for (const e of kids) if (e) ink1(q, root, e, st, 1); if (mask) masked(q, root, mask); }, k * o); else for (const e of kids) if (e) ink1(c, root, e, st, k * o); }
+    else if (st.vis) leaf(c, root, el, st, k * o); c.restore();
+  }
+  function leaf(c, root, el, st, k) { const t = el.localName;
+    if (t === "image") { const im = pic(el); if (im.complete && im.naturalWidth) { c.globalAlpha = k; c.drawImage(im, num(el, "x"), num(el, "y"), num(el, "width"), num(el, "height")); } return; }
+    if (t === "text") { const w = words(el), x = num(el, "x") + w.off, y = num(el, "y"); c.font = w.font; c.textAlign = "left"; c.textBaseline = "alphabetic"; const go = (f) => w.ch.forEach((q, i) => { if (q !== " ") c[f](q, x + w.at[i], y); });
+      if (st.stroke !== "none") { line(c, el, st, k); go("strokeText"); } if (st.fill !== "none") { c.globalAlpha = k * num(el, "fill-opacity", 1); c.fillStyle = st.fill; go("fillText"); } return; }
+    const g = shape(el), rule = el.getAttribute("fill-rule") || "nonzero";
+    const fill = () => { if (st.fill === "none") return; c.globalAlpha = k * (st.sil ? 1 : num(el, "fill-opacity", 1)); if (/^url/.test(st.fill)) { const q = tint(c, root, st.fill, g); if (q) { c.save(); c.transform(...q.m); c.fillStyle = q.f; c.fill(g.unit, rule); c.restore(); } } else { c.fillStyle = st.fill; c.fill(g.p, rule); } };
+    const stroke = () => { if (st.stroke === "none" || !(st.sw > 0)) return; line(c, el, st, k); c.stroke(g.p); };
+    if (el.getAttribute("paint-order") === "stroke") { stroke(); fill(); } else { fill(); stroke(); } }
+  let depth = 0;
+  function onLayer(c, draw, k, finish) { const w = c.canvas.width, h = c.canvas.height, i = depth++; let L = layers[i]; if (!L || L.width < w || L.height < h) { if (L) L.width = L.height = 0; L = layers[i] = canvas(Math.max(w, W), Math.max(h, H)); } const q = L.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-over"; q.globalAlpha = 1; q.clearRect(0, 0, L.width, L.height);
+    try { q.save(); q.setTransform(c.getTransform()); draw(q); q.restore(); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = k; if (finish) finish(c, L, w, h); else c.drawImage(L, 0, 0, w, h, 0, 0, w, h); c.restore(); } finally { depth--; } }
+  function masked(q, root, v) { const n = byId(root, v); if (!n) return; onLayer(q, (e) => { for (const s of n.children) ink1(e, root, s, TOP, 1); }, 1, (c, L, w, h) => { c.globalCompositeOperation = "destination-in"; c.drawImage(L, 0, 0, w, h, 0, 0, w, h); }); }
+
+  // ---------- how much room something takes, in its parent's measure ----------
+  const join = (a, b) => !b ? a : !a ? b : [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], meet = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+  const carry = (m, b) => { if (!m || !b) return b; const P = [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]), xs = P.map((p) => p[0]), ys = P.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  const flip = (m) => { const d = m[0] * m[3] - m[1] * m[2]; return Math.abs(d) < 1e-9 ? null : [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d]; };
+  function room(root, el, st0, bare) { const t = el.localName; if (SKIP[t]) return null; const st = style(el, st0); if (!st) return null; let b = null;
+    if (t === "g" || t === "svg") for (const e of el.children) b = join(b, room(root, e, st)); else if (t === "use") { const n = byId(root, el.getAttribute("href")); b = n && room(root, n, st); }
+    else if (t === "image") { const x = num(el, "x"), y = num(el, "y"); b = [x, y, x + num(el, "width"), y + num(el, "height")]; }
+    else if (t === "text") { const w = words(el), x = num(el, "x") + w.off, y = num(el, "y"), s = st.stroke === "none" ? 2 : st.sw; b = [x - s, y - w.px * 1.1 - s, x + w.w + s, y + w.px * .4 + s]; }
+    else { b = boxOf(shape(el)); if (b[0] > b[2]) return null; const s = st.stroke === "none" ? 0 : st.sw * (st.join === "miter" ? 1.6 : .75); b = [b[0] - s, b[1] - s, b[2] + s, b[3] + s]; }
+    const v = el.getAttribute("clip-path"), n = v && byId(root, v); if (b && n) { let q = null; for (const e of n.children) q = join(q, carry(tf(e), boxOf(shape(e)))); if (q) b = meet(b, q); if (b[0] >= b[2] || b[1] >= b[3]) return null; }
+    return bare ? b : carry(tf(el), b); }
+
+  // ---------- sheets ----------
+  function sheet(owner, w, h) { w = Math.ceil(w) + PAD * 2; h = Math.ceil(h) + PAD * 2; const own = w > PAGE * .6 || h > PAGE * .6;
+    if (!own) for (const p of pages) { if (p.owner !== owner || p.own) continue; for (const s of p.shelves) if (h <= s.h && h > s.h * .6 && s.x + w <= PAGE) { const x = s.x; s.x += w; return [p, x + PAD, s.y + PAD]; } if (p.y + h <= PAGE) { const s = { y: p.y, h, x: w }; p.y += h; p.shelves.push(s); return [p, PAD, s.y + PAD]; } }
+    let p = pages.find((q) => !q.owner && q.own === own && (!own || (q.c.width === w && q.c.height === h))); if (p) { const c = p.c.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, p.c.width, p.c.height); } else { p = { c: own ? canvas(w, h) : canvas(PAGE, PAGE), own }; pages.push(p); }
+    p.owner = owner; p.shelves = []; p.y = 0; if (own) return [p, PAD, PAD]; return sheet(owner, w - PAD * 2, h - PAD * 2); }
+  const release = (o) => { for (const p of pages) if (p.owner === o) p.owner = null; const spare = pages.filter((p) => !p.owner && p.own); while (spare.length > 2) { const p = spare.shift(); p.c.width = p.c.height = 0; pages.splice(pages.indexOf(p), 1); } };
+
+  // ---------- a shot ----------
+  // marks: moves = its own place, strength or visibility changes; live = its own drawing changes; hot = something inside it changes
+  function watch(S) { let n = 0; for (const q of S.mo.takeRecords()) { n++; const el = q.target.nodeType === 1 ? q.target : q.target.parentNode, r = el && R(el); if (!r) continue; const a = q.attributeName;
+      if (q.type === "attributes" && (a === "transform" || a === "visibility" || a === "opacity" || a === "style" || a === "filter")) { if (a === "transform") { const m = tf(el); r.big = Math.max(r.big || 0, m ? size(m) : 1); r.wanders = true; } if (!r.moves) { r.moves = true; S.fresh = true; warm(S, el.parentNode); } }
+      else { r.g = null; const c = el.closest("clipPath, mask"); if (c) { if (!R(c).hot) { R(c).hot = true; S.fresh = true; for (const e of S.root.querySelectorAll(`[clip-path="url(#${c.id})"], [mask="url(#${c.id})"]`)) { R(e).hot = true; warm(S, e.parentNode); } } } else if (el.localName === "g") { if (!r.hot) { r.hot = true; S.fresh = true; warm(S, el.parentNode); } } else if (!r.live) { r.live = true; S.fresh = true; warm(S, el.parentNode); } } }
+    return n; }
+  const warm = (S, el) => { for (; el && el !== S.root.parentNode && !R(el).hot; el = el.parentNode) R(el).hot = true; };
+  const plain = (el) => /^(rect|circle|ellipse|image|line)$/.test(el.localName) && !/^url/.test(el.getAttribute("fill") || "");
+  // the order of work for a frame: walk (go inside), cel (lay a sheet down), live (draw it)
+  function plan(S) { S.fresh = false; const old = S.cels, now = new Map(); const reuse = (els, bare, make) => { const c = old.get(els[0]); if (c && c.bare === bare && c.els.length === els.length && c.els[c.els.length - 1] === els[els.length - 1] && els.every((e) => !R(e).live && !(R(e).hot))) { now.set(els[0], c); return c; } const n = make(); now.set(els[0], n); return n; };
+    const go = (el, st0, z, still, M) => { const st = style(el, st0); if (!st) return null; const r = R(el), kids = []; let run = []; const m = tf(el), zz = r.frame ? z : z * (r.wanders ? Math.max(r.big || 1, m ? size(m) : 1) : m ? size(m) : 1), st2 = still && !(r.wanders && !r.frame), M2 = st2 && m && !r.frame ? mul(M, m) : M;
+      const lay = (els, bare) => reuse(els, bare, () => ({ cel: true, els, bare, st: { ...st, vis: true }, z: zz * (bare && R(els[0]).wanders ? Math.max(R(els[0]).big || 1, 1) : bare && tf(els[0]) ? size(tf(els[0])) : 1), view: st2 && !(bare && R(els[0]).wanders) ? (bare && tf(els[0]) ? mul(M2, tf(els[0])) : M2) : null }));
+      const flush = () => { if (!run.length) return; if (run.length <= 2 && run.every(plain)) for (const e of run) kids.push({ el: e, live: true }); else kids.push(lay(run, false)); run = []; };
+      for (const e of el.children) { if (SKIP[e.localName]) continue; const q = R(e); if (!q.moves && !q.live && !q.hot) { run.push(e); continue; } flush();
+        if (q.live) kids.push({ el: e, live: true }); else if (q.hot || (e.localName === "g" && (e.getAttribute("mask") || e.querySelector('[visibility="visible"]')))) { const n = go(e, st, zz, st2, M2); if (n) kids.push(n); } else if (plain(e)) kids.push({ el: e, live: true }); else kids.push({ el: e, st, sheet: lay([e], true) }); }
+      flush(); return { el, walk: true, kids }; };
+    S.plan = go(S.root, TOP, 1, true, ONE); S.cels = now; S.todo = [...now.values()].filter((c) => !c.done); }
+  // paints one cel. Too large for a sheet (a whole landscape that slides past): it is gone into instead
+  function bake(S, c) { c.done = true; let b = null; for (const e of c.els) b = join(b, room(S.root, e, c.st, c.bare)); if (!b) { c.empty = true; return; }
+    if (c.view) { const i = flip(c.view); if (i) b = meet(b, carry(i, [-M0 - 30, -30, VW + M0 + 30, VH + 30])); if (b[0] >= b[2] || b[1] >= b[3]) { c.empty = true; return; } }
+    let z = Math.min(c.z, 2.4) * Z; const w = b[2] - b[0], h = b[3] - b[1]; if (c.bare && w * z * h * z > 3.5e5 && c.els[0].querySelectorAll("*").length < 60 && !c.els[0].querySelector("use, image, text")) { c.loose = true; return; }      /* a great ring of a few strokes, one of two dozen drawings: cheaper to ink than to keep */
+    if (w * z * h * z > 7e6 || w * z > 4090 || h * z > 4090) { if (w * h > 3e6 || w > 2600) { c.loose = true; return; } z = Math.min(Math.sqrt(7e6 / w / h), 4090 / w, 4090 / h); }
+    const x = Math.floor((b[0] + M0) * z) / z - M0, y = Math.floor(b[1] * z) / z, pw = Math.ceil((b[2] - x) * z) + 1, ph = Math.ceil((b[3] - y) * z) + 1, [p, px, py] = sheet(S, pw, ph), q = p.c.getContext("2d");
+    q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(px - 1, py - 1, pw + 2, ph + 2); q.clip(); q.setTransform(z, 0, 0, z, px - x * z, py - y * z); for (const e of c.els) ink1(q, S.root, e, c.st, 1, c.bare); q.restore(); Object.assign(c, { p, px, py, pw, ph, x, y, w: pw / z, h: ph / z }); }
+  function put(c, S, n, k) { if (!n.done) bake(S, n); if (n.empty) return; if (n.loose) { for (const e of n.els) ink1(c, S.root, e, n.st, k, n.bare); return; } c.globalAlpha = k; c.drawImage(n.p.c, n.px, n.py, n.pw, n.ph, n.x, n.y, n.w, n.h); }
+  function lay(c, S, n, st0, k) { const el = n.el; if (n.cel) { if (st0.vis) put(c, S, n, k); return; } if (n.live) { ink1(c, S.root, el, st0, k); return; }
+    const st = style(el, st0); if (!st) return; const o = fade(el, st); if (o <= 0) return; if (n.sheet) { if (!st.vis) return; const m = tf(el); if (m) { c.save(); c.transform(...m); } put(c, S, n.sheet, k * o); if (m) c.restore(); return; }
+    if (!st.vis && !el.querySelector('[visibility="visible"]')) return; const m = tf(el), mask = el.getAttribute("mask"), f = el.getAttribute("filter"); c.save(); if (m) c.transform(...m); clipOf(S.root, el, c); const inside = (q, a) => { for (const e of n.kids) lay(q, S, e, st, a); };
+    if (f) { const off = document.querySelectorAll("#lr-rgb feOffset"), d = off.length ? +off[0].getAttribute("dx") : 0; onLayer(c, (q) => inside(q, 1), k * o, (q, L, w, h) => split(q, L, w, h, d * Z)); }
+    else if (mask || o < 1 && n.kids.length > 1) onLayer(c, (q) => { inside(q, 1); if (mask) masked(q, S.root, mask); }, k * o); else inside(c, k * o); c.restore(); }
+  // the tube's red coming away from its green and blue
+  function split(c, L, w, h, d) { const q = L.getContext("2d"), all = (g, how, col) => { g.globalCompositeOperation = how; g.fillStyle = col; g.fillRect(0, 0, w, h); }; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; all(q, "destination-over", "#000");
+    const slide = (dx) => { const n = Math.ceil(Math.abs(dx)), part = (x, wide, at) => { c.save(); c.beginPath(); c.rect(x, 0, wide, h); c.clip(); c.drawImage(L, 0, 0, w, h, at, 0, w, h); c.restore(); }; if (n) part(dx > 0 ? 0 : w - n, n, 0); part(dx > 0 ? n : 0, w - n, dx); };      /* the edge it moves away from keeps its own colour */
+    c.globalCompositeOperation = "source-over"; slide(-d); all(c, "multiply", "#0ff"); all(q, "multiply", "#f00"); c.globalCompositeOperation = "lighter"; slide(d); c.globalCompositeOperation = "source-over"; }
+
+  function fit() { const r = cv.parentNode.getBoundingClientRect(); M0 = WIDE.m; const cap = 2 * me.cut, z = Math.min(devicePixelRatio || 1, cap) * r.height / VH, w = Math.max(2, Math.round((VW + 2 * M0) * z)), h = Math.max(2, Math.round(VH * z)); stale = false; if (w === W && h === H) return false; W = cv.width = w; H = cv.height = h; Z = h / VH; X = cv.getContext("2d", { alpha: false }); for (const L of layers) L.width = L.height = 0; layers = []; return true; }
+  addEventListener("resize", () => { stale = true; });
+  // prepares a shot: built, run through, its cels painted. A generator: it can be done in one go or a slice at a time
+  function* prepare(S, build) { S.root = svg("g", {}); S.upd = build(S.root); S.cels = new Map(); for (const g of S.root.querySelectorAll(":scope > g > g")) R(g).frame = true; for (const g of S.root.children) R(g).frame = true; yield;
+    for (const im of S.root.querySelectorAll("image")) pic(im); S.mo = new MutationObserver(() => {}); S.mo.observe(S.root, { subtree: true, attributes: true, childList: true, characterData: true });
+    const n = Math.ceil(S.dur * 12); for (let i = 0; i <= n; i++) { S.upd(i / n, S.dur * i / n); watch(S); if (i % 3 === 2) yield; } S.upd(0, 0); watch(S); S.late = late; plan(S); yield; while (S.todo.length) { bake(S, S.todo.pop()); yield; } S.ready = true; }
+  return Object.assign(me, {
+    get canvas() { return cv; }, stats: () => ({ W, H, Z, pages: pages.length, mpx: pages.reduce((a, p) => a + p.c.width * p.c.height, 0) / 1e6 }),
+    // before a film: the letters and the painted backdrops have to be there, a canvas does not wait for them
+    async open() { if (!cv) cv = document.getElementById("film"); cv.hidden = false; stale = true; fit(); await Promise.race([Promise.all([...[...document.fonts].map((f) => f.load().catch(() => {})), ...Object.keys(ART).filter((k) => /^(bg-|title|poster)/.test(k)).map((k) => { const u = ART[k]; let im = IMG.get(u); if (!im) { im = new Image(); im.src = u; IMG.set(u, im); } return im.decode().catch(() => {}); })]), new Promise((r) => setTimeout(r, 4000))]); },
+    begin(dur, build) { const S = { dur, page: null }; S.work = prepare(S, build); return S; },
+    step(S, ms) { if (S.ready || S.bad) return; const t = performance.now(); do { if (S.work.next().done) return; } while (performance.now() - t < ms); },
+    finish(S) { while (!S.ready) if (S.work.next().done && !S.ready) throw new Error("cel: this shot was not prepared"); },
+    draw(S) { if (stale && fit()) { release(S); S.cels = new Map(); plan(S); S.dirty = true; } if (S.late !== late) { if (S.late != null) { release(S); S.cels = new Map(); S.fresh = true; } S.late = late; S.dirty = true; } const n = watch(S); if (S.fresh) plan(S); if (!n && !S.dirty && S.shown) return; S.dirty = false; S.shown = true; depth = 0; X.setTransform(1, 0, 0, 1, 0, 0); X.globalCompositeOperation = "source-over"; X.globalAlpha = 1; X.fillStyle = "#131417"; X.fillRect(0, 0, W, H); X.setTransform(Z, 0, 0, Z, M0 * Z, 0); lay(X, S, S.plan, TOP, 1); },
+    drop(S) { if (S && S.mo) S.mo.disconnect(); release(S); },
+    // a phone that still cannot keep up gets a slightly coarser picture, twice at most
+    pace(gap) { me.slow = gap > 38 ? me.slow + 1 : Math.max(0, me.slow - .25); if (me.slow > 14 && me.cut > .6) { me.cut *= .76; me.slow = 0; stale = true; } },
+    close() { if (cv) cv.hidden = true; for (const p of pages) p.c.width = p.c.height = 0; pages = []; for (const L of layers) L.width = L.height = 0; layers = []; if (cv) { cv.width = cv.height = 2; } W = H = 0; }
+  });
+})();
 
 "use strict";
 // ======================================================================
@@ -4409,7 +4570,7 @@ applyWide.changed = () => { if ((GAME.scene === "title" || GAME.scene === "resul
 const panelHead = (en, zh) => `<div class="ph"><svg viewBox="0 0 82 82" aria-hidden="true">${logoSq(0, 0, 82, C.bone, C.ink)}</svg><b>${en}</b><span>// ${zh}</span></div>`;
 const LEVEL_NAME = { "1-1": "1-1 成長網格", "1-2": "1-2 Mireon 沼澤", "1-3": "1-3 電磁脈衝", "1-4": "1-4 母艦通風管", boss: "計時者" };
 function title() {
-  GAME.token = null; GAME.scene = "title"; GAME.paused = false; GAME.menu = title; clearWorld(); showHUD(false); $("cut").innerHTML = ""; $("skip").hidden = true; titleBackdrop();
+  GAME.token = null; GAME.scene = "title"; GAME.paused = false; GAME.menu = title; clearWorld(); showHUD(false); $("cut").innerHTML = ""; CUT.cel = CUT.next = null; CEL.close(); $("skip").hidden = true; titleBackdrop();
   const sv = SAVE.get(), cont = sv.at && LEVELS[sv.at];
   $("panel").className = "panel title"; crtTune(); levelSound("title");
   showPanel(`<div class="in">
@@ -4479,7 +4640,7 @@ function floatTagScreen(text) { const n = document.querySelector(".settings .not
 // ---------- running the story ----------
 async function run(id, carry, stats) {
   hidePanel(); $("panel").className = "panel"; GAME.paused = false;
-  if (CUT.on) { CUT.on = false; CUT.upd = null; $("cut").innerHTML = ""; auCutEnd(AU, .1); $("skip").hidden = true; clearCaptions(true); }   // leaving an animation part-way
+  if (CUT.on) { CUT.on = false; CUT.upd = null; $("cut").innerHTML = ""; CUT.cel = CUT.next = null; CEL.close(); auCutEnd(AU, .1); $("skip").hidden = true; clearCaptions(true); }   // leaving an animation part-way
   const tok = Symbol(); GAME.token = tok;
   // starting partway through gives sensible carried state
   const defaults = { "1-4": { followers: 0, awake: 30, cyan: 60, timer: 140 }, boss: { followers: 3, awake: 60, cyan: 80 }, "1-3": { cyan: 60, timer: 133.4 }, "1-2": { cyan: 40 } };
@@ -4614,7 +4775,7 @@ function frame(now) {
   IN.hit.clear();
 }
 buildModelDefs(); $("rail-lg").innerHTML = logoSq(0, 0, 82, C.bone, C.ink);
-if (location.hash === "#debug") window.CYAN = { caption, clearCaptions,  GAME, W, P, run, film, AU, auGraph, auDecode, scoreShot, snow, bgmPlay, CUT_SND, LEVELS, CUTS, CUT, IN, SETTINGS, SAVE, TUT, die, musStep, MOODS, AMB, sfx, auGameBuses, MUS, AMBS, gs, PERF, CAP, CH, SHOW, ROSTER, characters, rigs: { makeRig, portraitOf, RIGS } };
+if (location.hash === "#debug") window.CYAN = { CEL, caption, clearCaptions,  GAME, W, P, run, film, AU, auGraph, auDecode, scoreShot, snow, bgmPlay, CUT_SND, LEVELS, CUTS, CUT, IN, SETTINGS, SAVE, TUT, die, musStep, MOODS, AMB, sfx, auGameBuses, MUS, AMBS, gs, PERF, CAP, CH, SHOW, ROSTER, characters, rigs: { makeRig, portraitOf, RIGS } };
 layoutMode.ready = true; title();
 if (location.hash === "#world") film("world");
 requestAnimationFrame(frame);
